@@ -47,6 +47,7 @@ func matchTrackByMbzID(ctx context.Context, d db.TrackStore, opts AssociateTrack
 	l := logger.FromContext(ctx)
 	track, err := d.GetTrack(ctx, db.GetTrackOpts{
 		MusicBrainzID: opts.TrackMbzID,
+		SkipStats:     true,
 	})
 	if err == nil {
 		l.Debug().Msgf("Found track '%s' by MusicBrainz ID", track.Title)
@@ -85,6 +86,7 @@ func matchTrackByTrackInfo(ctx context.Context, d db.TrackStore, opts AssociateT
 		Title:     opts.TrackName,
 		ReleaseID: opts.AlbumID,
 		ArtistIDs: opts.ArtistIDs,
+		SkipStats: true,
 	})
 	if err == nil {
 		l.Debug().Msgf("Track '%s' found by title, release and artist match", track.Title)
@@ -99,6 +101,7 @@ func matchTrackByTrackInfo(ctx context.Context, d db.TrackStore, opts AssociateT
 					Title:     mbzTrack.Title,
 					ReleaseID: opts.AlbumID,
 					ArtistIDs: opts.ArtistIDs,
+					SkipStats: true,
 				})
 				if err == nil {
 					if track.MbzID == nil || *track.MbzID == uuid.Nil || *track.MbzID == opts.TrackMbzID {

@@ -52,10 +52,10 @@ func (s *Sqlite) GetAlbum(ctx context.Context, opts db.GetAlbumOpts) (*models.Al
 		opts.ID = id
 	}
 
-	return s.getAlbumByID(ctx, opts.ID)
+	return s.getAlbumByID(ctx, opts.ID, opts.SkipStats)
 }
 
-func (s *Sqlite) getAlbumByID(ctx context.Context, id int32) (*models.Album, error) {
+func (s *Sqlite) getAlbumByID(ctx context.Context, id int32, skipStats bool) (*models.Album, error) {
 	var ret models.Album
 	var mbzID, image, imageSrc sql.NullString
 	var variousArtists int
@@ -78,6 +78,10 @@ func (s *Sqlite) getAlbumByID(ctx context.Context, id int32) (*models.Album, err
 		return nil, fmt.Errorf("getAlbumByID: artists: %w", err)
 	}
 	ret.Artists = artists
+
+	if skipStats {
+		return &ret, nil
+	}
 
 	var listenCount int64
 	s.db.QueryRowContext(ctx, `
@@ -152,7 +156,7 @@ func (s *Sqlite) GetAlbumWithNoMbzIDByTitles(ctx context.Context, artistId int32
 	if err != nil {
 		return nil, fmt.Errorf("GetAlbumWithNoMbzIDByTitles: %w", err)
 	}
-	return s.getAlbumByID(ctx, id)
+	return s.getAlbumByID(ctx, id, false)
 }
 
 func (s *Sqlite) SaveAlbum(ctx context.Context, opts db.SaveAlbumOpts) (*models.Album, error) {

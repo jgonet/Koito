@@ -64,6 +64,16 @@ func (s *Sqlite) GetArtist(ctx context.Context, opts db.GetArtistOpts) (*models.
 		utils.Unique(&aliases)
 	}
 
+	if opts.SkipStats {
+		return &models.Artist{
+			ID:      opts.ID,
+			MbzID:   parseNullableUUID(mbzID),
+			Name:    name.String,
+			Aliases: aliases,
+			Image:   catalog.BuildImageList(parseNullableUUID(image)),
+		}, nil
+	}
+
 	var listenCount int64
 	s.db.QueryRowContext(ctx,
 		`SELECT COUNT(*) FROM listens l JOIN artist_tracks at2 ON l.track_id = at2.track_id WHERE at2.artist_id = ?`,

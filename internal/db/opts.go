@@ -14,6 +14,11 @@ type GetAlbumOpts struct {
 	Title         string
 	Titles        []string
 	Image         uuid.UUID
+
+	// When true, ListenCount, TimeListened, FirstListen and AllTimeRank are left at
+	// zero. Each of those costs an aggregate query over the whole listens table, so
+	// callers that only need to identify the entity should set this.
+	SkipStats bool
 }
 
 type GetArtistOpts struct {
@@ -21,6 +26,11 @@ type GetArtistOpts struct {
 	MusicBrainzID uuid.UUID
 	Name          string
 	Image         uuid.UUID
+
+	// When true, ListenCount, TimeListened, FirstListen and AllTimeRank are left at
+	// zero. Each of those costs an aggregate query over the whole listens table, so
+	// callers that only need to identify the entity should set this.
+	SkipStats bool
 }
 
 type GetTrackOpts struct {
@@ -29,6 +39,11 @@ type GetTrackOpts struct {
 	Title         string
 	ReleaseID     int32
 	ArtistIDs     []int32
+
+	// When true, ListenCount, TimeListened, FirstListen and AllTimeRank are left at
+	// zero. Each of those costs an aggregate query over the whole listens table, so
+	// callers that only need to identify the entity should set this.
+	SkipStats bool
 }
 
 type SaveTrackOpts struct {

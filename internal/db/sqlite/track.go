@@ -38,10 +38,10 @@ func (s *Sqlite) GetTrack(ctx context.Context, opts db.GetTrackOpts) (*models.Tr
 		opts.ID = id
 	}
 
-	return s.getTrackByID(ctx, opts.ID)
+	return s.getTrackByID(ctx, opts.ID, opts.SkipStats)
 }
 
-func (s *Sqlite) getTrackByID(ctx context.Context, id int32) (*models.Track, error) {
+func (s *Sqlite) getTrackByID(ctx context.Context, id int32, skipStats bool) (*models.Track, error) {
 	var track models.Track
 	var mbzID, image sql.NullString
 	err := s.db.QueryRowContext(ctx, `
@@ -64,6 +64,10 @@ func (s *Sqlite) getTrackByID(ctx context.Context, id int32) (*models.Track, err
 		return nil, fmt.Errorf("getTrackByID: artists: %w", err)
 	}
 	track.Artists = artists
+
+	if skipStats {
+		return &track, nil
+	}
 
 	var listenCount int64
 	s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM listens WHERE track_id = ?`, id).Scan(&listenCount)

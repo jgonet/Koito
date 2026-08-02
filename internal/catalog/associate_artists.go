@@ -81,6 +81,7 @@ func matchArtistsByMBIDMappings(ctx context.Context, d db.ArtistStore, opts Asso
 	for _, a := range opts.ArtistMbidMap {
 		artist, err := d.GetArtist(ctx, db.GetArtistOpts{
 			MusicBrainzID: a.Mbid,
+			SkipStats:     true,
 		})
 		if err == nil {
 			l.Debug().Msgf("Artist '%s' found by MusicBrainz ID", artist.Name)
@@ -92,7 +93,8 @@ func matchArtistsByMBIDMappings(ctx context.Context, d db.ArtistStore, opts Asso
 		}
 
 		artist, err = d.GetArtist(ctx, db.GetArtistOpts{
-			Name: a.Artist,
+			Name:      a.Artist,
+			SkipStats: true,
 		})
 		if err == nil {
 			l.Debug().Msgf("Artist '%s' found by Name", a.Artist)
@@ -177,6 +179,7 @@ func matchArtistsByMBID(ctx context.Context, d db.ArtistStore, opts AssociateArt
 		}
 		a, err := d.GetArtist(ctx, db.GetArtistOpts{
 			MusicBrainzID: id,
+			SkipStats:     true,
 		})
 		if err == nil {
 			l.Debug().Msgf("Artist '%s' found by MusicBrainz ID", a.Name)
@@ -214,7 +217,8 @@ func resolveAliasOrCreateArtist(ctx context.Context, mbzID uuid.UUID, names []st
 
 	for _, alias := range aliases {
 		a, err := d.GetArtist(ctx, db.GetArtistOpts{
-			Name: alias,
+			Name:      alias,
+			SkipStats: true,
 		})
 		if err == nil && (a.MbzID == nil || *a.MbzID == uuid.Nil) {
 			a.MbzID = &mbzID
@@ -282,7 +286,8 @@ func matchArtistsByNames(ctx context.Context, names []string, existing []*models
 			continue
 		}
 		a, err := d.GetArtist(ctx, db.GetArtistOpts{
-			Name: name,
+			Name:      name,
+			SkipStats: true,
 		})
 		if err == nil {
 			l.Debug().Msgf("Artist '%s' found in DB", name)

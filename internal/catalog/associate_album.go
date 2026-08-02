@@ -46,7 +46,7 @@ func AssociateAlbum(ctx context.Context, d db.AlbumStore, opts AssociateAlbumOpt
 
 func matchAlbumByMbzReleaseID(ctx context.Context, d db.AlbumStore, opts AssociateAlbumOpts) (*models.Album, error) {
 	l := logger.FromContext(ctx)
-	a, err := d.GetAlbum(ctx, db.GetAlbumOpts{MusicBrainzID: opts.ReleaseMbzID})
+	a, err := d.GetAlbum(ctx, db.GetAlbumOpts{MusicBrainzID: opts.ReleaseMbzID, SkipStats: true})
 	if err == nil {
 		l.Debug().Msgf("Found release '%s' by MusicBrainz Release ID", a.Title)
 		return &models.Album{
@@ -189,8 +189,9 @@ func matchAlbumByTitle(ctx context.Context, d db.AlbumStore, opts AssociateAlbum
 	}
 
 	a, err := d.GetAlbum(ctx, db.GetAlbumOpts{
-		Title:    releaseName,
-		ArtistID: opts.Artists[0].ID,
+		Title:     releaseName,
+		ArtistID:  opts.Artists[0].ID,
+		SkipStats: true,
 	})
 	if err == nil {
 		l.Debug().Msgf("Found album '%s' by artist and title", a.Title)
